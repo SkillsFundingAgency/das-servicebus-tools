@@ -23,6 +23,7 @@ The messages which can be published are:
 * ApprovedLearningUpdated
 * LearnerData
 * RequestingPreEmploymentVerification
+* InstalmentEmploymentVerificationCompleted
 
 The Functions app targets **.NET 10** (`net10.0`). All HttpTrigger endpoint verbs are POST. The shape of the messges are as shown below:
 
@@ -236,6 +237,26 @@ Publishes `SFA.DAS.Payments.External.Messages.Events.HiringGrant.RequestingPreEm
 ```
 
 Omit `UKPRN`, `ULN`, or `EmployerAccountIdentifier` to use the corresponding value from the apprenticeship.
+
+---
+### InstalmentEmploymentVerificationCompleted
+
+Use `POST /api/InstalmentEmploymentVerificationCompleted` to publish the completed instalment check. First send `RequestingPreEmploymentVerification` for the same approved apprenticeship to create its `HiringPayment` row.
+
+Set `InstalmentNumber` to `1` or `2`. Set `Employed` to `true` for eligible or `false` for ineligible.
+
+```json
+{
+    "EventId": "01a5c3d2-4b80-7d89-9e58-8bac2d3e4f05",
+    "UKPRN": 10012345,
+    "ULN": 1234567890,
+    "EmployerAccountIdentifier": 322131,
+    "ApprenticeshipId": 2321,
+    "Employed": true,
+    "InstalmentNumber": 1,
+    "CompletionTime": "2027-02-15T09:27:44Z"
+}
+```
 
 ---
 ### LearnerData

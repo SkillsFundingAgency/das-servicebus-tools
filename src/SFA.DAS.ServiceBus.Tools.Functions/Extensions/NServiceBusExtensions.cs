@@ -37,7 +37,10 @@ public static class NServiceBusExtensions
     {
         conventions
             .DefiningCommandsAs(IsCommand)
-            .DefiningEventsAs(t => t == typeof(RequestingPreEmploymentVerification) || t.Name.EndsWith("Event"));
+            .DefiningEventsAs(t =>
+                t == typeof(InstalmentEmploymentVerificationCompleted) ||
+                t == typeof(RequestingPreEmploymentVerification) ||
+                t.Name.EndsWith("Event"));
     }
 
     private static bool IsCommand(Type t) => t is ICommand || IsDasMessage(t, "Messages.Commands");
