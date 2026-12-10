@@ -40,6 +40,7 @@ public static class NServiceBusExtensions
             .DefiningEventsAs(t =>
                 t == typeof(RequestingPreEmploymentVerification) ||
                 t == typeof(PreEmploymentVerificationCompleted) ||
+                t == typeof(InstalmentEmploymentVerificationCompleted) ||
                 t.Name.EndsWith("Event"));
     }
 
