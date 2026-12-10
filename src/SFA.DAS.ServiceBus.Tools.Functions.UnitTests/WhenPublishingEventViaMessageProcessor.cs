@@ -204,6 +204,61 @@ public class WhenPublishingEventViaMessageProcessor
     }
 
     [Test]
+    public async Task WhenPublishingPreEmploymentVerificationFailed_Then_EventFieldsArePublishedAndResponseIsOk()
+    {
+        var endpoint = new Mock<IFunctionEndpoint>();
+        var processor = new MessageProcessor(endpoint.Object, Mock.Of<ILogger<MessageProcessor>>());
+        var function = new PreEmploymentVerificationFailedFunction(processor);
+        var context = Mock.Of<FunctionContext>();
+        var eventId = Guid.Parse("01a1e92b-2a10-7e45-a1b2-6f8091a2b3c3");
+        var correlationId = Guid.Parse("3f2b8c1e-6d4a-4e9b-8a7c-1d2e3f4a5b6c");
+        var payload = """
+                      {
+                        "EventId": "01a1e92b-2a10-7e45-a1b2-6f8091a2b3c3",
+                        "UKPRN": 10012345,
+                        "ULN": 1234567890,
+                        "EmployerAccountIdentifier": 322131,
+                        "ApprenticeshipId": 2321,
+                        "FailureId": 1,
+                        "EVSCorrelationId": "3f2b8c1e-6d4a-4e9b-8a7c-1d2e3f4a5b6c"
+                      }
+                      """;
+        await using var stream = new MemoryStream(Encoding.UTF8.GetBytes(payload));
+
+        var result = await function.Run(CreateRequest(context, stream), context);
+
+        Assert.That(result.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+        endpoint.Verify(
+            x => x.Publish(
+                It.Is<PreEmploymentVerificationFailed>(e =>
+                    e.EventId == eventId &&
+                    e.UKPRN == 10012345 &&
+                    e.ULN == 1234567890 &&
+                    e.EmployerAccountIdentifier == 322131 &&
+                    e.ApprenticeshipId == 2321 &&
+                    e.FailureId == 1 &&
+                    e.EVSCorrelationId == correlationId),
+                context),
+            Times.Once);
+    }
+
+    [Test]
+    public async Task WhenPublishingPreEmploymentVerificationFailedFails_Then_ResponseIsBadRequest()
+    {
+        var context = Mock.Of<FunctionContext>();
+        await using var stream = new MemoryStream();
+        var processor = new Mock<IMessageProcessor>();
+        processor.Setup(p => p.PublishEvent<PreEmploymentVerificationFailed>(stream, context))
+            .ThrowsAsync(new InvalidOperationException("publish failed"));
+        var function = new PreEmploymentVerificationFailedFunction(processor.Object);
+
+        var result = await function.Run(CreateRequest(context, stream), context);
+
+        Assert.That(result.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+        processor.Verify(p => p.PublishEvent<PreEmploymentVerificationFailed>(stream, context), Times.Once);
+    }
+
+    [Test]
     public async Task WhenPublishingInstalmentEmploymentVerificationFailed_Then_EventFieldsArePublishedAndResponseIsOk()
     {
         var endpoint = new Mock<IFunctionEndpoint>();
@@ -264,6 +319,7 @@ public class WhenPublishingEventViaMessageProcessor
     }
 
     [TestCase(typeof(RequestingPreEmploymentVerification), true)]
+    [TestCase(typeof(PreEmploymentVerificationFailed), true)]
     [TestCase(typeof(InstalmentEmploymentVerificationFailed), true)]
     [TestCase(typeof(ApprovedLearningUpdatedEvent), true)]
     [TestCase(typeof(object), false)]
