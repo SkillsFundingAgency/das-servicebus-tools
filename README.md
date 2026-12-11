@@ -23,6 +23,8 @@ The messages which can be published are:
 * ApprovedLearningUpdated
 * LearnerData
 * RequestingPreEmploymentVerification
+* PreEmploymentVerificationCompleted
+* InstalmentEmploymentVerificationCompleted
 * PreEmploymentVerificationFailed
 * InstalmentEmploymentVerificationFailed
 
@@ -238,6 +240,44 @@ Publishes `SFA.DAS.Payments.External.Messages.Events.HiringGrant.RequestingPreEm
 ```
 
 Omit `UKPRN`, `ULN`, or `EmployerAccountIdentifier` to use the corresponding value from the apprenticeship.
+
+---
+### PreEmploymentVerificationCompleted
+
+Use `POST /api/PreEmploymentVerificationCompleted` to publish the completion event. First send `RequestingPreEmploymentVerification` for the same approved apprenticeship to create its `HiringPayment` row.
+
+Set `NotEmployed` to `true` for status `2` (eligible) or `false` for status `3` (not eligible).
+
+```json
+{
+  "EventId": "01a1e92b-1f40-7c12-9d33-5e7f0a1b2c02",
+  "UKPRN": 10012345,
+  "ULN": 1234567890,
+  "EmployerAccountIdentifier": 322131,
+  "ApprenticeshipId": 2321,
+  "NotEmployed": true,
+  "CompletionTime": "2026-11-17T10:42:18Z"
+}
+```
+---
+### InstalmentEmploymentVerificationCompleted
+
+Use `POST /api/InstalmentEmploymentVerificationCompleted` to publish the completed instalment check. First send `RequestingPreEmploymentVerification` for the same approved apprenticeship to create its `HiringPayment` row.
+
+Set `InstalmentNumber` to `1` or `2`. Set `Employed` to `true` for eligible or `false` for ineligible.
+
+```json
+{
+    "EventId": "01a5c3d2-4b80-7d89-9e58-8bac2d3e4f05",
+    "UKPRN": 10012345,
+    "ULN": 1234567890,
+    "EmployerAccountIdentifier": 322131,
+    "ApprenticeshipId": 2321,
+    "Employed": true,
+    "InstalmentNumber": 1,
+    "CompletionTime": "2027-02-15T09:27:44Z"
+}
+```
 
 ---
 ### PreEmploymentVerificationFailed
