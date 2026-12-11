@@ -41,6 +41,8 @@ public static class NServiceBusExtensions
                 t == typeof(RequestingPreEmploymentVerification) ||
                 t == typeof(PreEmploymentVerificationCompleted) ||
                 t == typeof(InstalmentEmploymentVerificationCompleted) ||
+                t == typeof(PreEmploymentVerificationFailed) ||
+                t == typeof(InstalmentEmploymentVerificationFailed) ||
                 t.Name.EndsWith("Event"));
     }
 
