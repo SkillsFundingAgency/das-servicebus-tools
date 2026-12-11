@@ -38,7 +38,8 @@ public static class NServiceBusExtensions
         conventions
             .DefiningCommandsAs(IsCommand)
             .DefiningEventsAs(t => t == typeof(RequestingPreEmploymentVerification) 
-                                   || t == typeof(PreEmploymentVerificationFailed) 
+                                   || t == typeof(PreEmploymentVerificationFailed)
+                                   || t == typeof(InstalmentEmploymentVerificationFailed)
                                    || t.Name.EndsWith("Event"));
     }
 

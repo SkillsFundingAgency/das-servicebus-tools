@@ -24,6 +24,7 @@ The messages which can be published are:
 * LearnerData
 * RequestingPreEmploymentVerification
 * PreEmploymentVerificationFailed
+* InstalmentEmploymentVerificationFailed
 
 The Functions app targets **.NET 10** (`net10.0`). All HttpTrigger endpoint verbs are POST. The shape of the messges are as shown below:
 
@@ -252,6 +253,27 @@ Publishes `SFA.DAS.Payments.External.Messages.Events.HiringGrant.PreEmploymentVe
     "ApprenticeshipId": 2321,
     "FailureId": 1,
     "EVSCorrelationId": "3f2b8c1e-6d4a-4e9b-8a7c-1d2e3f4a5b6c"
+}
+```
+
+Omit `UKPRN`, `ULN`, or `EmployerAccountIdentifier` to use the corresponding value from the apprenticeship.
+
+---
+### InstalmentEmploymentVerificationFailed
+
+Publishes `SFA.DAS.Payments.External.Messages.Events.HiringGrant.InstalmentEmploymentVerificationFailed` to the shared service bus. Use an approved apprenticeship in the test environment.
+
+```json
+{
+    "EventId": "01a5c3d2-5c90-7f01-a069-9cbd3e4f5a06",
+    "UKPRN": 10012345,
+    "ULN": 1234567890,
+    "EmployerAccountIdentifier": 322131,
+    "ApprenticeshipId": 2321,
+    "FailureId": 1,
+    "FailureTime": "2027-02-15T09:27:44Z",
+    "EVSCorrelationId": "7c9d1e2f-3a4b-4c5d-9e6f-0a1b2c3d4e5f",
+    "InstalmentNumber": 1
 }
 ```
 
